@@ -91,6 +91,25 @@
   </div>
 </section>
 
+<!-- Before and after -->
+<section class="ba" aria-labelledby="ba-title">
+  <div class="wrap ba__grid">
+    <div class="ba__copy">
+      <h2 id="ba-title" class="h2">From a phone photo to an ad people stop for.</h2>
+      <p class="muted">Send us what you have. Drag the handle to see the same product, the same angle, before and after a Sunframe shoot.</p>
+      <p class="ba__note">Both frames are 3D samples made for this site.</p>
+    </div>
+    <div class="ba__frame" data-ba style="--pos:50%">
+      <img class="ba__after" src="assets/img/serum-1080.webp" width="1080" height="1350" alt="After: the serum bottle on a pink plinth against butter yellow, in hard morning light with soft shadows." loading="lazy">
+      <img class="ba__before" src="assets/img/flat-serum-1080.webp" width="1080" height="1350" alt="Before: the same serum bottle shot flat under ceiling light on a grey counter, like a quick phone photo." loading="lazy">
+      <span class="ba__tag ba__tag--l">Phone photo</span>
+      <span class="ba__tag ba__tag--r">Sunframe ad</span>
+      <span class="ba__line" aria-hidden="true"><span class="ba__knob"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+      <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Compare phone photo and Sunframe ad" data-ba-range>
+    </div>
+  </div>
+</section>
+
 <!-- Reframe: the orchestrated moment -->
 <section class="reframe" id="formats" aria-labelledby="reframe-title">
   <div class="reframe__sticky">
@@ -137,7 +156,7 @@
   </div>
   <ul class="reel" data-reel>
     <li class="plate" style="--ground:#F3C24A">
-      <div class="plate__img">
+      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
         <picture><source type="image/avif" srcset="assets/img/serum-720.avif 720w, assets/img/serum-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/serum-720.webp 720w, assets/img/serum-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/serum-720.jpg" width="1080" height="1350" alt="An amber dropper bottle on a pink stone plinth against a butter yellow wall, in hard morning light." loading="lazy"></picture>
         <div class="plate__ad plate__ad--top">
           <span class="ad__brand">Halden</span>
@@ -148,7 +167,7 @@
       <p class="plate__meta"><b>Static ad</b><span>4:5 feed, skincare launch</span></p>
     </li>
     <li class="plate" style="--ground:#B5122B">
-      <div class="plate__img">
+      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
         <picture><source type="image/avif" srcset="assets/img/lipstick-720.avif 720w, assets/img/lipstick-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/lipstick-720.webp 720w, assets/img/lipstick-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/lipstick-720.jpg" width="1080" height="1350" alt="Gold lipstick cases and a red bullet arranged on pink and red blocks on a lipstick red set." loading="lazy"></picture>
         <div class="plate__ad plate__ad--top plate__ad--light">
           <span class="ad__brand">Rouge Atelier</span>
@@ -160,7 +179,7 @@
       <p class="plate__meta"><b>Product film</b><span>9:16 Reels, 15 second hook</span></p>
     </li>
     <li class="plate" style="--ground:#2E4636">
-      <div class="plate__img">
+      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
         <picture><source type="image/avif" srcset="assets/img/candle-720.avif 720w, assets/img/candle-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/candle-720.webp 720w, assets/img/candle-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/candle-720.jpg" width="1080" height="1350" alt="A lit candle in a clear glass tumbler beside smooth stones and a wooden lid on a sage green set." loading="lazy"></picture>
         <div class="plate__ad plate__ad--light">
           <span class="ad__brand">Fieldhouse</span>
@@ -172,7 +191,7 @@
       <p class="plate__meta"><b>UGC-style hook</b><span>9:16 Stories, founder voice-over</span></p>
     </li>
     <li class="plate" style="--ground:#EE5A1F">
-      <div class="plate__img">
+      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
         <picture><source type="image/avif" srcset="assets/img/can-720.avif 720w, assets/img/can-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/can-720.webp 720w, assets/img/can-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/can-720.jpg" width="1080" height="1350" alt="A cold cobalt blue drink can covered in condensation, with ice cubes, on a tangerine set." loading="lazy"></picture>
         <div class="plate__ad plate__ad--top">
           <span class="ad__brand">Lumo</span>
@@ -197,24 +216,24 @@
 <section class="make" aria-labelledby="make-title">
   <div class="wrap make__grid">
     <h2 id="make-title" class="h2 make__title">What we make, and what we run</h2>
-    <ul class="services">
-      <li>
+    <ul class="services" data-services>
+      <li data-img="assets/img/perfume-1200.webp">
         <h3>Cinematic product films</h3>
         <p>Your product, lit and shot in 3D or with AI video, the way a studio day would. Made for the first three seconds of the scroll.</p>
       </li>
-      <li>
+      <li data-img="assets/img/can-720.webp">
         <h3>UGC-style videos</h3>
         <p>Talking-head hooks, unboxings and reviews in a phone-shot look. When an AI presenter is used, we label it, as Meta requires.</p>
       </li>
-      <li>
+      <li data-img="assets/img/serum-720.webp">
         <h3>Static and carousel ads</h3>
         <p>Offer cards, before and after, comparison and review layouts, sized for every placement.</p>
       </li>
-      <li>
+      <li data-img="assets/img/lipstick-720.webp">
         <h3>Meta ads, set up and run</h3>
         <p>Campaigns, audiences, pixel checks and budgets in your own ad account. You keep the account and the data.</p>
       </li>
-      <li>
+      <li data-img="assets/img/candle-720.webp">
         <h3>Weekly re-cuts</h3>
         <p>Every week we cut new hooks from the ads that are working and switch off the ones that aren't.</p>
       </li>
@@ -319,8 +338,14 @@
 </section>
 
 </main>
+<div class="peek" aria-hidden="true" data-peek><img alt="" src="assets/img/perfume-1200.webp"></div>
 
 <footer class="foot">
+  <div class="wrap foot__cta">
+    <p class="foot__ask">Ready when you are.</p>
+    <a class="btn btn--sun" href="#brief">Start a $99 sprint</a>
+  </div>
+  <div class="foot__mark" aria-hidden="true"><span class="foot__sun" data-foot-sun></span><span class="foot__word">Sunframe</span></div>
   <div class="wrap foot__grid">
     <a class="brand" href="#top" aria-label="Sunframe home">
       <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><clipPath id="sfclipB"><rect x="4" y="4" width="24" height="18"/></clipPath><g clip-path="url(#sfclipB)"><path class="brand__sun" d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/></g><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>

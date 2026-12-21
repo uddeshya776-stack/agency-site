@@ -204,5 +204,43 @@
   });
   form.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid="true"]') && e.target.checkValidity() && e.target.value.trim()) e.target.removeAttribute('aria-invalid'); });
 
+
+  // Before and after slider
+  const ba = document.querySelector('[data-ba]');
+  const range = document.querySelector('[data-ba-range]');
+  if (ba && range) {
+    const set = () => ba.style.setProperty('--pos', range.value + '%');
+    range.addEventListener('input', set);
+    set();
+  }
+
+  // Services: an image peeks beside the cursor
+  const peek = document.querySelector('[data-peek]');
+  const peekImg = peek && peek.querySelector('img');
+  if (fine && peek) {
+    const list = document.querySelector('[data-services]');
+    let lastX = 0;
+    list.querySelectorAll('li').forEach((li) => {
+      li.addEventListener('pointerenter', () => { peekImg.src = li.dataset.img; peek.classList.add('is-on'); });
+    });
+    list.addEventListener('pointerleave', () => peek.classList.remove('is-on'));
+    list.addEventListener('pointermove', (e) => {
+      const rot = clamp((e.clientX - lastX) * 0.6, -8, 8);
+      lastX = e.clientX;
+      peek.style.setProperty('--x', e.clientX + 28 + 'px');
+      peek.style.setProperty('--y', e.clientY - 160 + 'px');
+      if (!reduce) peek.style.setProperty('--rot', rot.toFixed(1) + 'deg');
+    });
+  }
+
+  // Footer: the sun rises behind the wordmark
+  const footSun = document.querySelector('[data-foot-sun]');
+  const footMark = document.querySelector('.foot__mark');
+  onScroll(() => {
+    const r = footMark.getBoundingClientRect();
+    const p = clamp((window.innerHeight - r.top) / (r.height + window.innerHeight * 0.3));
+    footSun.style.setProperty('--up', (40 - p * 70).toFixed(1) + '%');
+  });
+
   requestScroll();
 })();
