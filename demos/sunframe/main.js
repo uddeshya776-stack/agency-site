@@ -1,11 +1,26 @@
 (() => {
+  const root = document.documentElement;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  // Smooth scrolling (Lenis, MIT). Native scrolling stays when motion is reduced.
+  let lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new window.Lenis({ autoRaf: true, anchors: { offset: -72 }, lerp: 0.1 });
+  }
+  const scrollHandlers = [];
+  const onScroll = (fn) => scrollHandlers.push(fn);
+  let ticking = false;
+  const runScroll = () => { ticking = false; scrollHandlers.forEach((fn) => fn()); };
+  const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(runScroll); } };
+  if (lenis) lenis.on('scroll', requestScroll);
+  window.addEventListener('scroll', requestScroll, { passive: true });
+  window.addEventListener('resize', requestScroll);
 
   // Nav border once the page scrolls
   const nav = document.querySelector('[data-nav]');
-  const onNav = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
-  onNav();
-  window.addEventListener('scroll', onNav, { passive: true });
+  onScroll(() => nav.classList.toggle('is-scrolled', window.scrollY > 8));
 
   // Mobile menu
   const menu = document.querySelector('[data-menu]');
@@ -15,59 +30,148 @@
   sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menu.focus(); } });
 
+  // Split headings into words that rise into place
+  document.querySelectorAll('.hero__title, .h2, .brief__title').forEach((el) => {
+    const text = el.textContent.trim();
+    el.setAttribute('aria-label', text);
+    el.innerHTML = text.split(/\s+/).map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`).join(' ');
+  });
+
+  // Button labels roll on hover
+  document.querySelectorAll('.btn').forEach((btn) => {
+    const label = btn.textContent.trim();
+    btn.innerHTML = `<span class="btn__roll"><span>${label}</span><span aria-hidden="true">${label}</span></span>`;
+  });
+
+  // Reveal on scroll, staggered within each group
+  const groups = ['.hero__side > *', '.work__head > *', '.services li', '.sprint__head > *', '.plans__head > *', '.plan', '.straight__list p', 'details', '.brief__copy p', '.form', '.foot__grid > *', '.reframe__copy .muted', '.formats'];
+  groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, i) => { el.setAttribute('data-reveal', ''); el.style.setProperty('--d', (i % 6) * 70 + 'ms'); }));
+  document.querySelectorAll('.plate').forEach((el, i) => el.style.setProperty('--d', i * 90 + 'ms'));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  const watch = () => document.querySelectorAll('[data-reveal], .h2, .brief__title, .plate').forEach((el) => io.observe(el));
+
+  // Intro: type, mark, replace, burst, lift. Once per visit.
+  const intro = document.querySelector('[data-intro]');
+  const hero = document.querySelector('.hero__title');
+  const ready = () => {
+    root.classList.add('is-ready');
+    hero.classList.add('is-in');
+    watch();
+    requestScroll();
+  };
+  if (root.classList.contains('has-intro') && intro) {
+    if (lenis) lenis.stop();
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      timers.forEach(clearTimeout);
+      intro.classList.add('is-out');
+      try { sessionStorage.setItem('sf-intro', '1'); } catch (e) {}
+      setTimeout(ready, 250);
+      setTimeout(() => { root.classList.remove('has-intro'); intro.remove(); if (lenis) lenis.start(); }, 950);
+    };
+    at(80, () => intro.classList.add('is-boxed', 'is-typed'));
+    at(1150, () => intro.classList.add('is-marked'));
+    at(1750, () => intro.classList.add('is-deleted'));
+    at(2100, () => intro.classList.add('is-replaced'));
+    at(2550, () => intro.classList.add('is-burst'));
+    at(3250, finish);
+    const skip = intro.querySelector('[data-skip]');
+    skip.tabIndex = 0;
+    intro.addEventListener('click', finish);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); }, { once: true });
+  } else {
+    if (intro) intro.remove();
+    ready();
+  }
+
+  // Hero cards: custom cursor, pointer parallax, burst on enter
+  const cursor = document.querySelector('[data-cursor]');
+  document.querySelectorAll('[data-card]').forEach((card, i) => {
+    card.style.setProperty('--i', i);
+    if (!fine) return;
+    const float = card.querySelector('.card__float');
+    card.addEventListener('pointerenter', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--bx', e.clientX - r.left + 'px');
+      card.style.setProperty('--by', e.clientY - r.top + 'px');
+      card.classList.remove('is-burst'); void card.offsetWidth; card.classList.add('is-burst');
+      cursor.style.setProperty('--cx', e.clientX + 'px');
+      cursor.style.setProperty('--cy', e.clientY + 'px');
+      cursor.style.setProperty('--cs', 1);
+    });
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      cursor.style.setProperty('--cx', e.clientX + 'px');
+      cursor.style.setProperty('--cy', e.clientY + 'px');
+      if (!reduce) { float.style.setProperty('--px', (x * 26).toFixed(1) + 'px'); float.style.setProperty('--py', (y * 18).toFixed(1) + 'px'); }
+    });
+    card.addEventListener('pointerleave', () => {
+      cursor.style.setProperty('--cs', 0);
+      float.style.setProperty('--px', '0px'); float.style.setProperty('--py', '0px');
+    });
+  });
+
   // Reframe: one frame becomes four placements as the section scrolls
   const section = document.querySelector('.reframe');
   const stage = document.querySelector('[data-stage]');
   const items = [...document.querySelectorAll('[data-formats] li')];
   const sizeLabel = document.querySelector('[data-size]');
-  const ad = document.querySelector('[data-ad]');
   const aspects = [16 / 9, 4 / 5, 9 / 16, 1];
   const names = ['16:9', '4:5', '9:16', '1:1'];
   const smooth = (x) => x * x * (3 - 2 * x);
   let active = -1;
-  let ticking = false;
-
-  const draw = () => {
-    ticking = false;
+  onScroll(() => {
     const rect = section.getBoundingClientRect();
     const travel = section.offsetHeight - window.innerHeight;
-    const p = Math.min(1, Math.max(0, -rect.top / travel));
+    const p = clamp(-rect.top / travel);
     const t = p * (aspects.length - 1);
     const k = Math.min(aspects.length - 2, Math.floor(t));
-    const f = t - k;
-    let g = Math.min(1, Math.max(0, (f - 0.3) / 0.5));
+    let g = clamp((t - k - 0.3) / 0.5);
     g = reduce ? (g < 0.5 ? 0 : 1) : smooth(g);
     const a = Math.exp(Math.log(aspects[k]) * (1 - g) + Math.log(aspects[k + 1]) * g);
-
-    const W = stage.clientWidth;
-    const H = stage.clientHeight;
-    const reserve = 52;
-    const Hb = Math.max(120, H - reserve);
+    const W = stage.clientWidth, H = stage.clientHeight, Hb = Math.max(120, H - 52);
     let w, h;
     if (W / Hb > a) { h = Hb; w = h * a; } else { w = W; h = w / a; }
-    const l = (W - w) / 2;
-    const top = (Hb - h) / 2;
-    const b = H - top - h;
+    const l = (W - w) / 2, top = (Hb - h) / 2;
     stage.style.setProperty('--l', l + 'px');
     stage.style.setProperty('--r_', l + 'px');
     stage.style.setProperty('--t', top + 'px');
-    stage.style.setProperty('--b', b + 'px');
+    stage.style.setProperty('--b', H - top - h + 'px');
     stage.style.setProperty('--z', (1 + p * 0.06).toFixed(4));
-
     const idx = Math.round(k + g);
     if (idx !== active) {
       active = idx;
       items.forEach((li, i) => li.classList.toggle('is-on', i === idx));
       sizeLabel.textContent = names[idx];
-      ad.dataset.format = names[idx];
     }
-  };
-  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } };
-  if (section && stage) {
-    draw();
-    window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
-  }
+  });
+
+  // Sprint: a line fills and each day lights up as you read down
+  const days = document.querySelector('.days');
+  const fill = document.querySelector('[data-days-fill]');
+  const dayItems = [...days.children];
+  onScroll(() => {
+    const r = days.getBoundingClientRect();
+    const p = clamp((window.innerHeight * 0.85 - r.top) / (window.innerHeight * 0.6));
+    fill.style.setProperty('--fill', p.toFixed(3));
+    dayItems.forEach((li, i) => li.classList.toggle('is-lit', reduce || p >= (i + 0.5) / dayItems.length));
+  });
+
+  // Brief: the sun rises as the closing panel comes in
+  const brief = document.querySelector('.brief');
+  const sun = document.querySelector('[data-brief-sun]');
+  onScroll(() => {
+    const r = brief.getBoundingClientRect();
+    const p = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height * 0.4));
+    sun.style.setProperty('--rise', (30 - p * 45).toFixed(1) + '%');
+  });
 
   // Work reel arrows
   const reel = document.querySelector('[data-reel]');
@@ -99,4 +203,6 @@
     msg.textContent = 'Thanks. This demo form is not connected yet, so nothing was sent.';
   });
   form.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid="true"]') && e.target.checkValidity() && e.target.value.trim()) e.target.removeAttribute('aria-invalid'); });
+
+  requestScroll();
 })();

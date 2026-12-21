@@ -4,6 +4,8 @@ A static, single-page site for Sunframe, an AI creative studio that makes cinema
 
 ## What's in it
 
+- Motion: a short first-visit intro (types "Your ads look like ads.", swaps the last word for "a film."), Lenis smooth scrolling, three hero cards with floating 3D products, a cursor and a burst on hover, card and placement marquees, word-by-word heading reveals, a sun that sets in the logo, a sprint timeline that fills as you scroll and a sun that rises behind the closing panel. All of it switches off with reduced motion.
+
 - Hero with a full-bleed product frame in a viewfinder.
 - "One shoot. Every placement." A scroll-driven moment where one frame is recut from 16:9 to 4:5, 9:16 and 1:1, with a sample ad on top.
 - Sample work reel (four made-up brands, each labelled Sample).
@@ -24,5 +26,6 @@ Never add client logos, results or testimonials you don't have permission to sho
 
 ## Credits
 
+- Smooth scroll: Lenis 1.3 (MIT), vendored in `assets/vendor/`.
 - Fonts: Bricolage Grotesque and Instrument Sans, SIL Open Font License 1.1, self-hosted in `assets/fonts/`.
 - Design guidance: frontend-design, taste-skill, Emil Kowalski's animation rules, ui-ux-pro-max and Impeccable.

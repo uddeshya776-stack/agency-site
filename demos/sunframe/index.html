@@ -9,15 +9,24 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("sf-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("has-intro")}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="intro" aria-hidden="true" data-intro>
+  <div class="intro__line">
+    <span class="intro__text" data-intro-text>Your ads look like <span class="intro__swap"><span class="intro__old" data-old>ads.</span><span class="intro__new" data-new>a film.</span><i class="intro__caret" data-caret></i><span class="intro__burst" data-burst><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>
+    <span class="intro__box" data-box></span>
+  </div>
+  <button class="intro__skip" type="button" data-skip tabindex="-1">Skip intro</button>
+</div>
 
 <header class="nav" data-nav>
   <div class="nav__in">
     <a class="brand" href="#top" aria-label="Sunframe home">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><clipPath id="sfclipA"><rect x="4" y="4" width="24" height="18"/></clipPath><g clip-path="url(#sfclipA)"><path class="brand__sun" d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/></g><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>Sunframe</span>
     </a>
     <nav class="nav__links" aria-label="Main">
@@ -52,21 +61,34 @@
       </div>
     </div>
   </div>
-  <figure class="hero__shot">
-    <div class="viewfinder">
-      <picture>
-        <source type="image/avif" srcset="assets/img/perfume-1200.avif 1200w, assets/img/perfume-2400.avif 2400w" sizes="100vw">
-        <source type="image/webp" srcset="assets/img/perfume-1200.webp 1200w, assets/img/perfume-2400.webp 2400w" sizes="100vw">
-        <img src="assets/img/perfume-1200.jpg" width="2400" height="1350" alt="A glass perfume bottle filled with amber liquid on a dark stone slab, backlit by a low sun in warm haze." fetchpriority="high">
-      </picture>
-      <span class="vf vf--tl" aria-hidden="true"></span><span class="vf vf--tr" aria-hidden="true"></span><span class="vf vf--bl" aria-hidden="true"></span><span class="vf vf--br" aria-hidden="true"></span>
-      <span class="rec" aria-hidden="true"><i></i>Rec</span>
+  <div class="cards" data-cards>
+    <a class="card card--sun" href="#work" data-card>
+      <span class="card__head"><b>Product films</b><span>Your product, lit like a studio day.</span></span>
+      <span class="card__float"><img src="assets/img/cut-can.webp" width="505" height="1000" alt="" loading="eager"></span>
+      <span class="card__marquee" aria-hidden="true"><span>Product films</span><span>Product films</span><span>Product films</span><span>Product films</span></span>
+      <span class="card__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </a>
+    <a class="card card--rose" href="#work" data-card>
+      <span class="card__spin" aria-hidden="true"></span>
+      <span class="card__head"><b>UGC-style videos</b><span>Hooks, unboxings and reviews that feel shot on a phone.</span></span>
+      <span class="card__float"><img src="assets/img/cut-serum.webp" width="419" height="1000" alt="" loading="eager"></span>
+      <span class="card__marquee" aria-hidden="true"><span>UGC-style</span><span>UGC-style</span><span>UGC-style</span><span>UGC-style</span></span>
+      <span class="card__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </a>
+    <a class="card card--sage" href="#work" data-card>
+      <span class="card__head"><b>Static ads</b><span>Offers, reviews and carousels for every placement.</span></span>
+      <span class="card__float"><img src="assets/img/cut-lipstick.webp" width="310" height="1000" alt="" loading="eager"></span>
+      <span class="card__marquee" aria-hidden="true"><span>Static ads</span><span>Static ads</span><span>Static ads</span><span>Static ads</span></span>
+      <span class="card__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </a>
+  </div>
+  <p class="wrap caption"><span>Products shown are 3D samples made for this site. No client brands.</span></p>
+  <div class="ticker" aria-label="Placements we make ads for">
+    <div class="ticker__track">
+      <ul><li>Instagram Reels</li><li>Facebook Feed</li><li>Stories</li><li>YouTube in-stream</li><li>TikTok</li><li>YouTube Shorts</li><li>Pinterest</li><li>Meta Advantage+</li></ul>
+      <ul aria-hidden="true"><li>Instagram Reels</li><li>Facebook Feed</li><li>Stories</li><li>YouTube in-stream</li><li>TikTok</li><li>YouTube Shorts</li><li>Pinterest</li><li>Meta Advantage+</li></ul>
     </div>
-    <figcaption class="wrap caption">
-      <span>Sample frame. A product film opening, built in 3D for this site. No client brand.</span>
-      <span>16:9, made for YouTube and Meta in-stream</span>
-    </figcaption>
-  </figure>
+  </div>
 </section>
 
 <!-- Reframe: the orchestrated moment -->
@@ -207,6 +229,7 @@
       <h2 id="sprint-title" class="h2">The 7-day sprint</h2>
       <p class="muted">A small, paid test before any monthly plan. By day seven you have live ads, real numbers and the files.</p>
     </div>
+    <div class="days__track" aria-hidden="true"><i data-days-fill></i></div>
     <ol class="days">
       <li><span class="days__n">Day 1</span><h3>Brief call</h3><p>Twenty minutes on your product, your buyer and what has or hasn't worked before.</p></li>
       <li><span class="days__n">Days 2 and 3</span><h3>Angles and hooks</h3><p>Three angles, nine opening hooks and a storyboard for each. You pick what we make.</p></li>
@@ -276,6 +299,7 @@
 
 <!-- Brief -->
 <section class="brief" id="brief" aria-labelledby="brief-title">
+  <span class="brief__sun" aria-hidden="true" data-brief-sun></span>
   <div class="wrap brief__grid">
     <div class="brief__copy">
       <h2 id="brief-title" class="brief__title">Send a brief. See your first frames in three days.</h2>
@@ -299,7 +323,7 @@
 <footer class="foot">
   <div class="wrap foot__grid">
     <a class="brand" href="#top" aria-label="Sunframe home">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><clipPath id="sfclipB"><rect x="4" y="4" width="24" height="18"/></clipPath><g clip-path="url(#sfclipB)"><path class="brand__sun" d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/></g><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>Sunframe</span>
     </a>
     <p class="muted">An AI creative studio for ads. Remote, working with brands worldwide.</p>
@@ -308,6 +332,8 @@
   </div>
 </footer>
 
+<div class="cursor" aria-hidden="true" data-cursor><span>See work</span></div>
+<script src="assets/vendor/lenis.min.js" defer></script>
 <script src="main.js" defer></script>
 </body>
 </html>
