@@ -1,17 +1,28 @@
-# Sunframe website
+# Sunframe: demo site for an AI ad studio
 
-Marketing site for Sunframe, a creative-first ads studio for local service businesses (US, UK, AU).
+A static, single-page site for Sunframe, an AI creative studio that makes cinematic product films, UGC-style videos and static ads, then runs them on Meta. No build step: open `index.html` or deploy the folder as is.
 
-Plain HTML, CSS and JavaScript. No build step.
+## What's in it
 
-- `index.html` · page
-- `styles.css` · layout, type and motion
-- `main.js` · menu, scroll entrances, demo form
-- `assets/fonts.css` · Anybody and Familjen Grotesk, embedded (SIL Open Font License, see `assets/OFL.txt`)
-- `assets/reframe.js` / `reframe.css` · scroll pull-back effect (from taste-skill, MIT)
+- Hero with a full-bleed product frame in a viewfinder.
+- "One shoot. Every placement." A scroll-driven moment where one frame is recut from 16:9 to 4:5, 9:16 and 1:1, with a sample ad on top.
+- Sample work reel (four made-up brands, each labelled Sample).
+- Services, the 7-day sprint, plans ($99 sprint, $499 Growth, $799 Scale), what we won't promise, FAQ, brief form, footer.
 
-Run locally: open `index.html`, or `npx serve .`
+All product images are original Blender renders made for this site (perfume, serum, lipstick, candle, drink can), exported as AVIF, WebP and JPEG.
 
-Notes
-- The contact form is a demo. It validates and confirms but sends nothing. Connect it to a form service before going live.
-- All ads shown are samples for a made-up business. Replace them with real work when available. Do not add invented reviews or results.
+## Make it a real client site
+
+| Replace | Where |
+| --- | --- |
+| Sample brands and images | `assets/img/`, the `.plate` items in `index.html` |
+| Prices and plan contents | `#plans` in `index.html` |
+| Form handling (it only validates now) | `main.js`, form submit handler. Point it at Formspree, Basin or your own endpoint |
+| Domain, meta description | `<head>` in `index.html` |
+
+Never add client logos, results or testimonials you don't have permission to show.
+
+## Credits
+
+- Fonts: Bricolage Grotesque and Instrument Sans, SIL Open Font License 1.1, self-hosted in `assets/fonts/`.
+- Design guidance: frontend-design, taste-skill, Emil Kowalski's animation rules, ui-ux-pro-max and Impeccable.

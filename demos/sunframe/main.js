@@ -1,66 +1,102 @@
-// Sunframe · small, dependency-free interactions
 (() => {
-  'use strict';
-  document.documentElement.classList.add('js');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Top bar turns solid after the opening starts to scroll away
-  const bar = document.getElementById('bar');
-  const onScroll = () => bar.classList.toggle('solid', window.scrollY > 24);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // Nav border once the page scrolls
+  const nav = document.querySelector('[data-nav]');
+  const onNav = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+  onNav();
+  window.addEventListener('scroll', onNav, { passive: true });
 
-  // Phone menu
-  const fold = document.getElementById('fold');
+  // Mobile menu
+  const menu = document.querySelector('[data-menu]');
   const sheet = document.getElementById('sheet');
-  const setMenu = (open) => {
-    fold.setAttribute('aria-expanded', String(open));
-    fold.textContent = open ? 'Close' : 'Menu';
-    sheet.hidden = !open;
-  };
-  fold.addEventListener('click', () => setMenu(sheet.hidden));
+  const setMenu = (open) => { menu.setAttribute('aria-expanded', String(open)); sheet.hidden = !open; };
+  menu.addEventListener('click', () => setMenu(sheet.hidden));
   sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); fold.focus(); }
-  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menu.focus(); } });
 
-  // Entrances: reveal once, as each part reaches the reader
-  const items = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
-      }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    items.forEach((el) => io.observe(el));
-  } else {
-    items.forEach((el) => el.classList.add('in'));
+  // Reframe: one frame becomes four placements as the section scrolls
+  const section = document.querySelector('.reframe');
+  const stage = document.querySelector('[data-stage]');
+  const items = [...document.querySelectorAll('[data-formats] li')];
+  const sizeLabel = document.querySelector('[data-size]');
+  const ad = document.querySelector('[data-ad]');
+  const aspects = [16 / 9, 4 / 5, 9 / 16, 1];
+  const names = ['16:9', '4:5', '9:16', '1:1'];
+  const smooth = (x) => x * x * (3 - 2 * x);
+  let active = -1;
+  let ticking = false;
+
+  const draw = () => {
+    ticking = false;
+    const rect = section.getBoundingClientRect();
+    const travel = section.offsetHeight - window.innerHeight;
+    const p = Math.min(1, Math.max(0, -rect.top / travel));
+    const t = p * (aspects.length - 1);
+    const k = Math.min(aspects.length - 2, Math.floor(t));
+    const f = t - k;
+    let g = Math.min(1, Math.max(0, (f - 0.3) / 0.5));
+    g = reduce ? (g < 0.5 ? 0 : 1) : smooth(g);
+    const a = Math.exp(Math.log(aspects[k]) * (1 - g) + Math.log(aspects[k + 1]) * g);
+
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const reserve = 52;
+    const Hb = Math.max(120, H - reserve);
+    let w, h;
+    if (W / Hb > a) { h = Hb; w = h * a; } else { w = W; h = w / a; }
+    const l = (W - w) / 2;
+    const top = (Hb - h) / 2;
+    const b = H - top - h;
+    stage.style.setProperty('--l', l + 'px');
+    stage.style.setProperty('--r_', l + 'px');
+    stage.style.setProperty('--t', top + 'px');
+    stage.style.setProperty('--b', b + 'px');
+    stage.style.setProperty('--z', (1 + p * 0.06).toFixed(4));
+
+    const idx = Math.round(k + g);
+    if (idx !== active) {
+      active = idx;
+      items.forEach((li, i) => li.classList.toggle('is-on', i === idx));
+      sizeLabel.textContent = names[idx];
+      ad.dataset.format = names[idx];
+    }
+  };
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } };
+  if (section && stage) {
+    draw();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
   }
 
-  // Brief form. This is a demo: it checks the fields and confirms, nothing is sent.
-  const form = document.getElementById('leadForm');
-  const status = document.getElementById('status');
+  // Work reel arrows
+  const reel = document.querySelector('[data-reel]');
+  document.querySelectorAll('[data-scroll]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const step = reel.querySelector('.plate').getBoundingClientRect().width + 20;
+      reel.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+
+  // Brief form: checks fields, not connected to a mailbox yet
+  const form = document.querySelector('[data-form]');
+  const msg = document.querySelector('[data-msg]');
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     let first = null;
-    for (const field of form.querySelectorAll('[required]')) {
-      const bad = !field.value.trim() || (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim()));
-      field.setAttribute('aria-invalid', String(bad));
-      if (bad && !first) first = field;
-    }
+    form.querySelectorAll('input[required]').forEach((input) => {
+      const ok = input.value.trim() !== '' && input.checkValidity();
+      input.setAttribute('aria-invalid', String(!ok));
+      if (!ok && !first) first = input;
+    });
     if (first) {
-      status.className = 'status';
-      status.textContent = 'Please fill in your name, business name and a valid email.';
+      msg.textContent = 'Please check the highlighted field: ' + first.labels[0].textContent.toLowerCase() + '.';
+      msg.classList.add('is-error');
       first.focus();
       return;
     }
-    status.className = 'status ok';
-    status.textContent = 'Thanks. This is a demo site, so nothing was sent. On the live site we reply within 48 hours.';
-    form.querySelector('button[type=submit]').blur();
+    msg.classList.remove('is-error');
+    msg.textContent = 'Thanks. This demo form is not connected yet, so nothing was sent.';
   });
-  form.addEventListener('input', (e) => {
-    if (e.target.getAttribute('aria-invalid') === 'true' && e.target.value.trim()) e.target.removeAttribute('aria-invalid');
-  });
-
-  const yr = document.getElementById('yr');
-  if (yr) yr.textContent = String(new Date().getFullYear());
+  form.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid="true"]') && e.target.checkValidity() && e.target.value.trim()) e.target.removeAttribute('aria-invalid'); });
 })();
