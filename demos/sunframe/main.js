@@ -13,25 +13,34 @@
   const shots = [...document.querySelectorAll('[data-shot]')].map((el) => ({ el, range: el.dataset.shot.split(',').map(Number) }));
 
   // Landscape and upright screens have their own cut. focus = the part to keep when the edges are cropped.
+  // times = where each frame sits in the day, 0 to 1. Frames are packed closer while the sun disc is in view:
+  // quarter steps up to the opening picture, half steps until the sun leaves the top, whole steps after that.
+  const steps = (rest, open, end) => {
+    const out = [];
+    for (let f = 0; f <= end; f += f < rest ? 0.25 : f < open ? 0.5 : 1) out.push(f / end);
+    return out;
+  };
   const cuts = {
-    l: { count: 64, w: 1600, h: 900, x: 0.72, y: 0.6 },
-    p: { count: 48, w: 720, h: 1280, x: 0.5, y: 1 },
+    l: { times: steps(2, 8, 63), rest: 2 / 63, w: 1600, h: 900, x: 0.72, y: 0.6 },
+    p: { times: steps(1, 6, 47), rest: 1 / 47, w: 720, h: 1280, x: 0.5, y: 1 },
   };
   const upright = matchMedia('(max-aspect-ratio: 9/10)');
   let cut, frames, now = 0, goal = 0, raf = 0, last = 0;
+  let rising = false, risen = 0; // the sunrise that plays once when the page opens
 
-  // Coarse pass first, so the whole day can be scrubbed early, then the frames in between.
-  const order = (n) => {
-    const seen = new Set(), out = [];
-    [16, 8, 4, 2, 1].forEach((step) => { for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); out.push(i); } });
-    if (n > 1) { out.splice(out.indexOf(n - 1), 1); out.splice(1, 0, n - 1); }
-    return out;
+  // The sunrise first, then a coarse pass so the whole day can be scrubbed early, then the frames in between.
+  const order = ({ times, rest }) => {
+    const n = times.length, out = new Set();
+    times.forEach((t, i) => { if (t <= rest) out.add(i); });
+    out.add(n - 1);
+    [16, 8, 4, 2, 1].forEach((step) => { for (let i = 0; i < n; i += step) out.add(i); });
+    return [...out];
   };
   const load = () => {
     const key = upright.matches ? 'p' : 'l';
     cut = cuts[key];
-    const mine = frames = new Array(cut.count);
-    const queue = order(cut.count);
+    const mine = frames = new Array(cut.times.length);
+    const queue = order(cut);
     const next = () => {
       if (mine !== frames || !queue.length) return;
       const i = queue.shift();
@@ -51,16 +60,16 @@
   };
   // Blend the two nearest loaded frames, so slow scrolling never steps.
   const draw = () => {
-    const at = now * (cut.count - 1);
-    let a = Math.floor(at), b = Math.min(cut.count - 1, a + 1);
+    const { times } = cut, end = times.length - 1;
+    let b = times.findIndex((t) => t >= now), a = times[b] === now ? b : b - 1;
     while (a >= 0 && !frames[a]) a--;
-    while (b < cut.count && !frames[b]) b++;
+    while (b <= end && !frames[b]) b++;
     const A = frames[a], B = frames[b];
     if (!A && !B) return;
     canvas.classList.add('is-drawn');
     if (!A || !B || a === b) { paint(A || B, 1); return; }
     paint(A, 1);
-    const mix = (at - a) / (b - a);
+    const mix = (now - times[a]) / (times[b] - times[a]);
     if (mix > 0.01) paint(B, mix);
   };
 
@@ -77,7 +86,11 @@
   const travel = () => film.offsetHeight - innerHeight;
   const tick = (ts) => {
     const dt = Math.min(50, ts - (last || ts - 16)); last = ts;
-    now += (goal - now) * (reduce ? 1 : 1 - Math.exp(-dt / 110));
+    if (rising) {
+      risen = Math.min(1, risen + dt / 2800);
+      now = cut.rest * (1 - (1 - risen) ** 3);
+      if (risen === 1 || goal !== cut.rest) rising = false;
+    } else now += (goal - now) * (reduce ? 1 : 1 - Math.exp(-dt / 110));
     if (Math.abs(goal - now) < 0.0004) now = goal;
     draw();
     const light = now > 0.77;
@@ -115,7 +128,7 @@
       nav.classList.toggle('is-away', pastFilm && y > lastY);
       lastY = y;
     }
-    goal = clamp((y / travel() - HOLD[0]) / (HOLD[1] - HOLD[0]), 0, 1);
+    goal = cut.rest + (1 - cut.rest) * clamp((y / travel() - HOLD[0]) / (HOLD[1] - HOLD[0]), 0, 1);
     paintNav();
     if (goal !== now) wake();
   };
@@ -123,11 +136,15 @@
 
   // Dragging the sun moves the page, so scroll and dial always agree.
   dial.addEventListener('input', () => {
-    const t = dial.value / 1000;
+    const t = clamp((dial.value / 1000 - cut.rest) / (1 - cut.rest), 0, 1);
     scrollTo({ top: t === 0 ? 0 : (HOLD[0] + t * (HOLD[1] - HOLD[0])) * travel(), behavior: 'instant' });
   });
 
-  load(); size(); onScroll(); wake();
+  dial.addEventListener('change', wake); // on release, the dial settles back to where the page is
+
+  load(); size(); onScroll();
+  if (scrollY < 4 && !reduce) rising = true; else now = goal;
+  wake();
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { size(); onScroll(); });
   upright.addEventListener('change', () => { load(); size(); onScroll(); });
