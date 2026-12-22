@@ -2,363 +2,183 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunframe: cinematic ads, made with AI, run on Meta</title>
-<meta name="description" content="Sunframe makes cinematic product films, UGC-style videos and static ads with AI, then runs them on Meta and re-cuts what works. Start with a 7-day sprint for $99.">
-<meta name="theme-color" content="#F4F1EA">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunframe: film-grade ads without the film shoot</title>
+<meta name="description" content="Sunframe makes product films, UGC-style videos and static ads with AI and 3D, then runs them on Meta. Start with a 7-day sprint for $99.">
+<meta name="theme-color" content="#97A2AF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/vendor/lenis.css">
+<link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="assets/film/l-00.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" type="image/webp" href="assets/film/p-00.webp" media="(max-aspect-ratio: 9/10)">
 <link rel="stylesheet" href="styles.css">
-<script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("sf-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("has-intro")}catch(e){}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="intro" aria-hidden="true" data-intro>
-  <div class="intro__line">
-    <span class="intro__text" data-intro-text>Your ads look like <span class="intro__swap"><span class="intro__old" data-old>ads.</span><span class="intro__new" data-new>a film.</span><i class="intro__caret" data-caret></i><span class="intro__burst" data-burst><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>
-    <span class="intro__box" data-box></span>
-  </div>
-  <button class="intro__skip" type="button" data-skip tabindex="-1">Skip intro</button>
-</div>
+<a class="skip" href="#work">Skip to sample work</a>
 
 <header class="nav" data-nav>
-  <div class="nav__in">
-    <a class="brand" href="#top" aria-label="Sunframe home">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><clipPath id="sfclipA"><rect x="4" y="4" width="24" height="18"/></clipPath><g clip-path="url(#sfclipA)"><path class="brand__sun" d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/></g><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <span>Sunframe</span>
-    </a>
-    <nav class="nav__links" aria-label="Main">
-      <a href="#work">Work</a>
-      <a href="#formats">Formats</a>
-      <a href="#sprint">How it works</a>
-      <a href="#plans">Plans</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <a class="btn btn--ink btn--sm nav__cta" href="#brief">Book a call</a>
-    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="sheet" data-menu>
-      <span class="sr">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-  </div>
-  <div class="sheet" id="sheet" hidden>
-    <a href="#work">Work</a><a href="#formats">Formats</a><a href="#sprint">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a>
-    <a class="btn btn--ink" href="#brief">Book a call</a>
-  </div>
+  <a class="brand" href="#top" aria-label="Sunframe, back to top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="18" r="5" fill="currentColor"/></svg>
+    <span>Sunframe</span>
+  </a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#sprint">Sprint</a>
+    <a href="#plans">Plans</a>
+  </nav>
+  <a class="btn btn--nav" href="#brief">Send a brief</a>
 </header>
 
-<main id="main">
+<main>
 
-<!-- Hero -->
-<section class="hero" id="top">
-  <div class="wrap hero__top">
-    <h1 class="hero__title">Ads that look like a film shoot. Made in days, not months.</h1>
-    <div class="hero__side">
-      <p class="lede">Sunframe makes cinematic product films, UGC-style videos and static ads with AI, runs them on Meta, and re-cuts whatever brings in customers.</p>
-      <div class="actions">
-        <a class="btn btn--ink" href="#brief">Start a $99 sprint</a>
-        <a class="btn btn--line" href="#work">See sample work</a>
+<!-- One film. Scrolling, or dragging the sun, moves it from sunrise to night. -->
+<section class="film" id="top" data-film>
+  <div class="film__stage" data-stage>
+    <picture class="film__poster">
+      <source media="(max-aspect-ratio: 9/10)" srcset="assets/film/p-00.webp">
+      <img src="assets/film/l-00.webp" width="1600" height="900" alt="A glass perfume bottle on still water, inside a slim stone frame, with the sun rising behind it." fetchpriority="high">
+    </picture>
+    <canvas class="film__canvas" data-canvas aria-hidden="true"></canvas>
+
+    <div class="shot shot--hero is-on" data-shot="0,0.13">
+      <h1>Film-grade ads, without the film shoot.</h1>
+      <p>We make product films, UGC-style videos and static ads with AI and 3D, then run them on Meta for you.</p>
+      <div class="shot__do">
+        <a class="btn btn--solid" href="#brief">Start a $99 sprint</a>
+        <a class="link" href="#work">See sample ads</a>
       </div>
     </div>
-  </div>
-  <div class="cards" data-cards>
-    <a class="card card--sun" href="#work" data-card>
-      <span class="card__head"><b>Product films</b><span>Your product, lit like a studio day.</span></span>
-      <span class="card__float"><img src="assets/img/cut-can.webp" width="505" height="1000" alt="" loading="eager"></span>
-      <span class="card__marquee" aria-hidden="true"><span>Product films</span><span>Product films</span><span>Product films</span><span>Product films</span></span>
-      <span class="card__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    </a>
-    <a class="card card--rose" href="#work" data-card>
-      <span class="card__spin" aria-hidden="true"></span>
-      <span class="card__head"><b>UGC-style videos</b><span>Hooks, unboxings and reviews that feel shot on a phone.</span></span>
-      <span class="card__float"><img src="assets/img/cut-serum.webp" width="419" height="1000" alt="" loading="eager"></span>
-      <span class="card__marquee" aria-hidden="true"><span>UGC-style</span><span>UGC-style</span><span>UGC-style</span><span>UGC-style</span></span>
-      <span class="card__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    </a>
-    <a class="card card--sage" href="#work" data-card>
-      <span class="card__head"><b>Static ads</b><span>Offers, reviews and carousels for every placement.</span></span>
-      <span class="card__float"><img src="assets/img/cut-lipstick.webp" width="310" height="1000" alt="" loading="eager"></span>
-      <span class="card__marquee" aria-hidden="true"><span>Static ads</span><span>Static ads</span><span>Static ads</span><span>Static ads</span></span>
-      <span class="card__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    </a>
-  </div>
-  <p class="wrap caption"><span>Products shown are 3D samples made for this site. No client brands.</span></p>
-  <div class="ticker" aria-label="Placements we make ads for">
-    <div class="ticker__track">
-      <ul><li>Instagram Reels</li><li>Facebook Feed</li><li>Stories</li><li>YouTube in-stream</li><li>TikTok</li><li>YouTube Shorts</li><li>Pinterest</li><li>Meta Advantage+</li></ul>
-      <ul aria-hidden="true"><li>Instagram Reels</li><li>Facebook Feed</li><li>Stories</li><li>YouTube in-stream</li><li>TikTok</li><li>YouTube Shorts</li><li>Pinterest</li><li>Meta Advantage+</li></ul>
+    <div class="shot" data-shot="0.27,0.60">
+      <h2>Nobody waited for the weather.</h2>
+      <p>This set is 3D. We move the sun to noon, or the whole scene to a beach, and your product stays exactly right.</p>
+    </div>
+    <div class="shot" data-shot="0.80,0.93">
+      <h2>One idea, many ads.</h2>
+      <p>A new light, hook or crop is a new ad to test. You see what sells before you spend more on it.</p>
+    </div>
+    <div class="shot" data-shot="0.955,1.01">
+      <h2>We run them while you sleep.</h2>
+      <p>Set up in your own Meta account. Every week we switch off the weak ads and cut new ones from the winners.</p>
+    </div>
+
+    <div class="dial">
+      <label for="dial">Drag the sun</label>
+      <input id="dial" type="range" min="0" max="1000" value="0" data-dial>
+      <output for="dial" data-clock>06:10</output>
     </div>
   </div>
 </section>
 
-<!-- Before and after -->
-<section class="ba" aria-labelledby="ba-title">
-  <div class="wrap ba__grid">
-    <div class="ba__copy">
-      <h2 id="ba-title" class="h2">From a phone photo to an ad people stop for.</h2>
-      <p class="muted">Send us what you have. Drag the handle to see the same product, the same angle, before and after a Sunframe shoot.</p>
-      <p class="ba__note">Both frames are 3D samples made for this site.</p>
-    </div>
-    <div class="ba__frame" data-ba style="--pos:50%">
-      <img class="ba__after" src="assets/img/serum-1080.webp" width="1080" height="1350" alt="After: the serum bottle on a pink plinth against butter yellow, in hard morning light with soft shadows." loading="lazy">
-      <img class="ba__before" src="assets/img/flat-serum-1080.webp" width="1080" height="1350" alt="Before: the same serum bottle shot flat under ceiling light on a grey counter, like a quick phone photo." loading="lazy">
-      <span class="ba__tag ba__tag--l">Phone photo</span>
-      <span class="ba__tag ba__tag--r">Sunframe ad</span>
-      <span class="ba__line" aria-hidden="true"><span class="ba__knob"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
-      <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Compare phone photo and Sunframe ad" data-ba-range>
-    </div>
-  </div>
-</section>
-
-<!-- Reframe: the orchestrated moment -->
-<section class="reframe" id="formats" aria-labelledby="reframe-title">
-  <div class="reframe__sticky">
-    <div class="wrap reframe__grid">
-      <div class="reframe__copy">
-        <h2 id="reframe-title" class="h2">One shoot. Every placement.</h2>
-        <p class="muted">We build each idea once, then cut it for every place your customer scrolls. Keep scrolling to watch one frame become four ads.</p>
-        <ol class="formats" data-formats>
-          <li class="is-on"><b>Wide film</b><em>16:9</em><span>16:9 for YouTube and in-stream</span></li>
-          <li><b>Feed post</b><em>4:5</em><span>4:5 for Instagram and Facebook feed</span></li>
-          <li><b>Reels and Stories</b><em>9:16</em><span>9:16, full screen, sound on</span></li>
-          <li><b>Square</b><em>1:1</em><span>1:1 for carousels and the right column</span></li>
-        </ol>
-      </div>
-      <div class="stage" data-stage>
-        <div class="stage__frame" data-frame>
-          <picture>
-            <source type="image/avif" srcset="assets/img/perfume-1200.avif 1200w, assets/img/perfume-2400.avif 2400w" sizes="(min-width: 900px) 60vw, 100vw">
-            <source type="image/webp" srcset="assets/img/perfume-1200.webp 1200w, assets/img/perfume-2400.webp 2400w" sizes="(min-width: 900px) 60vw, 100vw">
-            <img src="assets/img/perfume-1200.jpg" width="2400" height="1350" alt="" loading="lazy">
-          </picture>
-          <div class="ad" data-ad>
-            <span class="ad__brand">Ember No. 9</span>
-            <span class="ad__line">Wear the last hour of light.</span>
-            <span class="ad__cta">Shop the scent</span>
-          </div>
-        </div>
-        <div class="stage__marks" data-marks aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <p class="stage__size" data-size aria-live="polite">16:9</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Work reel -->
 <section class="work" id="work" aria-labelledby="work-title">
   <div class="wrap work__head">
-    <h2 id="work-title" class="h2">Sample work</h2>
-    <p class="muted">Every brand here is made up, so you can see the craft before we make yours. Your ads start from your real product, photos and reviews.</p>
-    <div class="work__nav">
-      <button class="round" type="button" data-scroll="-1" aria-label="Previous samples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="round" type="button" data-scroll="1" aria-label="Next samples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="work-title">Three brands that don't exist. Three ads that could.</h2>
+    <div class="switch" role="group" aria-label="Ad format">
+      <button type="button" aria-pressed="true" data-format="9/16">Reels</button>
+      <button type="button" aria-pressed="false" data-format="4/5">Feed</button>
+      <button type="button" aria-pressed="false" data-format="1/1">Square</button>
     </div>
   </div>
-  <ul class="reel" data-reel>
-    <li class="plate" style="--ground:#F3C24A">
-      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <picture><source type="image/avif" srcset="assets/img/serum-720.avif 720w, assets/img/serum-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/serum-720.webp 720w, assets/img/serum-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/serum-720.jpg" width="1080" height="1350" alt="An amber dropper bottle on a pink stone plinth against a butter yellow wall, in hard morning light." loading="lazy"></picture>
-        <div class="plate__ad plate__ad--top">
-          <span class="ad__brand">Halden</span>
-          <span class="ad__line">Seven drops. Softer skin by Friday.</span>
-        </div>
-        <span class="tag">Sample</span>
-      </div>
-      <p class="plate__meta"><b>Static ad</b><span>4:5 feed, skincare launch</span></p>
-    </li>
-    <li class="plate" style="--ground:#B5122B">
-      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <picture><source type="image/avif" srcset="assets/img/lipstick-720.avif 720w, assets/img/lipstick-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/lipstick-720.webp 720w, assets/img/lipstick-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/lipstick-720.jpg" width="1080" height="1350" alt="Gold lipstick cases and a red bullet arranged on pink and red blocks on a lipstick red set." loading="lazy"></picture>
-        <div class="plate__ad plate__ad--top plate__ad--light">
-          <span class="ad__brand">Rouge Atelier</span>
-          <span class="ad__line">The red that stays for dinner.</span>
-          <span class="ad__cta">Find your shade</span>
-        </div>
-        <span class="tag">Sample</span>
-      </div>
-      <p class="plate__meta"><b>Product film</b><span>9:16 Reels, 15 second hook</span></p>
-    </li>
-    <li class="plate" style="--ground:#2E4636">
-      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <picture><source type="image/avif" srcset="assets/img/candle-720.avif 720w, assets/img/candle-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/candle-720.webp 720w, assets/img/candle-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/candle-720.jpg" width="1080" height="1350" alt="A lit candle in a clear glass tumbler beside smooth stones and a wooden lid on a sage green set." loading="lazy"></picture>
-        <div class="plate__ad plate__ad--light">
-          <span class="ad__brand">Fieldhouse</span>
-          <span class="ad__line">Sunday evening, poured by hand.</span>
-          <span class="ad__cta">Shop candles</span>
-        </div>
-        <span class="tag">Sample</span>
-      </div>
-      <p class="plate__meta"><b>UGC-style hook</b><span>9:16 Stories, founder voice-over</span></p>
-    </li>
-    <li class="plate" style="--ground:#EE5A1F">
-      <div class="plate__img"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <picture><source type="image/avif" srcset="assets/img/can-720.avif 720w, assets/img/can-1080.avif 1080w" sizes="(min-width: 900px) 28vw, 78vw"><source type="image/webp" srcset="assets/img/can-720.webp 720w, assets/img/can-1080.webp 1080w" sizes="(min-width: 900px) 28vw, 78vw"><img src="assets/img/can-720.jpg" width="1080" height="1350" alt="A cold cobalt blue drink can covered in condensation, with ice cubes, on a tangerine set." loading="lazy"></picture>
-        <div class="plate__ad plate__ad--top">
-          <span class="ad__brand">Lumo</span>
-          <span class="ad__line">Cold, bright, zero sugar.</span>
-          <span class="ad__cta">Try the 12 pack</span>
-        </div>
-        <span class="tag">Sample</span>
-      </div>
-      <p class="plate__meta"><b>Launch teaser</b><span>1:1 carousel, summer drop</span></p>
-    </li>
-    <li class="plate plate--note">
-      <div class="note">
-        <p class="note__big">Yours goes here.</p>
-        <p class="muted">Send your product page and we'll send back three sample frames before you pay anything.</p>
-        <a class="btn btn--ink" href="#brief">Get free sample frames</a>
-      </div>
-    </li>
-  </ul>
-</section>
-
-<!-- What we make -->
-<section class="make" aria-labelledby="make-title">
-  <div class="wrap make__grid">
-    <h2 id="make-title" class="h2 make__title">What we make, and what we run</h2>
-    <ul class="services" data-services>
-      <li data-img="assets/img/perfume-1200.webp">
-        <h3>Cinematic product films</h3>
-        <p>Your product, lit and shot in 3D or with AI video, the way a studio day would. Made for the first three seconds of the scroll.</p>
-      </li>
-      <li data-img="assets/img/can-720.webp">
-        <h3>UGC-style videos</h3>
-        <p>Talking-head hooks, unboxings and reviews in a phone-shot look. When an AI presenter is used, we label it, as Meta requires.</p>
-      </li>
-      <li data-img="assets/img/serum-720.webp">
-        <h3>Static and carousel ads</h3>
-        <p>Offer cards, before and after, comparison and review layouts, sized for every placement.</p>
-      </li>
-      <li data-img="assets/img/lipstick-720.webp">
-        <h3>Meta ads, set up and run</h3>
-        <p>Campaigns, audiences, pixel checks and budgets in your own ad account. You keep the account and the data.</p>
-      </li>
-      <li data-img="assets/img/candle-720.webp">
-        <h3>Weekly re-cuts</h3>
-        <p>Every week we cut new hooks from the ads that are working and switch off the ones that aren't.</p>
-      </li>
-    </ul>
+  <div class="clips" data-clips>
+    <figure class="clip">
+      <div class="clip__view"><video muted loop playsinline preload="none" poster="assets/clips/can.webp" data-src="assets/clips/can.mp4" aria-label="A cold blue can turning slowly on an orange set"></video><p class="is-ink">Cold, bright, zero sugar.</p></div>
+      <figcaption>Lumo, sparkling drink</figcaption>
+    </figure>
+    <figure class="clip">
+      <div class="clip__view"><video muted loop playsinline preload="none" poster="assets/clips/lipstick.webp" data-src="assets/clips/lipstick.mp4" aria-label="A red lipstick rising from its gold case"></video><p>The red that stays for dinner.</p></div>
+      <figcaption>Rouge Atelier, lipstick</figcaption>
+    </figure>
+    <figure class="clip">
+      <div class="clip__view"><video muted loop playsinline preload="none" poster="assets/clips/serum.webp" data-src="assets/clips/serum.mp4" aria-label="Morning shadows moving across a serum bottle"></video><p class="is-ink">Morning, in a bottle.</p></div>
+      <figcaption>Halden, vitamin C serum</figcaption>
+    </figure>
   </div>
+  <p class="wrap work__note">Samples we made for this site, not client work. Your ads start from your real product.</p>
 </section>
 
-<!-- Sprint -->
+<div class="daybreak" aria-hidden="true"></div>
+
 <section class="sprint" id="sprint" aria-labelledby="sprint-title">
   <div class="wrap">
-    <div class="sprint__head">
-      <h2 id="sprint-title" class="h2">The 7-day sprint</h2>
-      <p class="muted">A small, paid test before any monthly plan. By day seven you have live ads, real numbers and the files.</p>
+    <div class="head">
+      <h2 id="sprint-title">Live ads in seven days.</h2>
+      <p>For $99 you get six finished ads, a test running in your Meta account and a clear answer on what to do next.</p>
     </div>
-    <div class="days__track" aria-hidden="true"><i data-days-fill></i></div>
     <ol class="days">
-      <li><span class="days__n">Day 1</span><h3>Brief call</h3><p>Twenty minutes on your product, your buyer and what has or hasn't worked before.</p></li>
-      <li><span class="days__n">Days 2 and 3</span><h3>Angles and hooks</h3><p>Three angles, nine opening hooks and a storyboard for each. You pick what we make.</p></li>
-      <li><span class="days__n">Days 4 and 5</span><h3>Production</h3><p>Six finished ads across film, UGC-style and static, cut for feed, Reels and Stories.</p></li>
-      <li><span class="days__n">Day 6</span><h3>Launch</h3><p>We set up the test in your Meta account with your budget. Ad spend is paid by you, straight to Meta.</p></li>
-      <li><span class="days__n">Day 7</span><h3>Readout</h3><p>A short video on what got the cheapest clicks and leads, and what we'd make next.</p></li>
+      <li><img src="assets/days/1.webp" width="360" height="360" alt="" loading="lazy"><b>Day 1</b><p>A 20-minute call about your product and your buyer.</p></li>
+      <li><img src="assets/days/2.webp" width="360" height="360" alt="" loading="lazy"><b>Days 2 and 3</b><p>Three angles and nine opening hooks. You pick.</p></li>
+      <li><img src="assets/days/3.webp" width="360" height="360" alt="" loading="lazy"><b>Days 4 and 5</b><p>We make six ads and cut them for every placement.</p></li>
+      <li><img src="assets/days/4.webp" width="360" height="360" alt="" loading="lazy"><b>Day 6</b><p>The test goes live. You pay Meta directly for ad spend.</p></li>
+      <li><img src="assets/days/5.webp" width="360" height="360" alt="" loading="lazy"><b>Day 7</b><p>A short video: what worked and what we'd make next.</p></li>
     </ol>
   </div>
 </section>
 
-<!-- Plans -->
 <section class="plans" id="plans" aria-labelledby="plans-title">
   <div class="wrap">
-    <div class="plans__head">
-      <h2 id="plans-title" class="h2">Plans</h2>
-      <p class="muted">Prices in US dollars. Ad spend is separate and goes straight to Meta. Monthly plans cancel any time with 14 days' notice.</p>
+    <div class="head">
+      <h2 id="plans-title">Start small. Stay if it works.</h2>
+      <p>Prices in US dollars, ad spend not included. Monthly plans stop with 14 days' notice.</p>
     </div>
-    <div class="plans__table" role="list">
-      <article class="plan plan--lead" role="listitem">
-        <header><h3>Sprint</h3><p class="price"><b>$99</b><span>once</span></p></header>
-        <p class="plan__for">For trying us out with real ads before you commit.</p>
-        <ul><li>6 ads across 3 angles</li><li>Meta test set up in your account</li><li>Day 7 readout video</li><li>You keep every file</li></ul>
-        <a class="btn btn--sun" href="#brief">Start a sprint</a>
+    <div class="tiers">
+      <article>
+        <h3>Sprint</h3>
+        <p class="price">$99 <span>once</span></p>
+        <ul><li>6 ads across 3 angles</li><li>Meta test, set up for you</li><li>Day 7 readout</li></ul>
+        <a class="btn btn--solid" href="#brief">Start a sprint</a>
       </article>
-      <article class="plan" role="listitem">
-        <header><h3>Growth</h3><p class="price"><b>$499</b><span>a month</span></p></header>
-        <p class="plan__for">For brands spending up to about $3,000 a month on Meta.</p>
-        <ul><li>12 new ads a month</li><li>Campaigns run and tuned weekly</li><li>Weekly re-cuts of winners</li><li>Monthly report and call</li></ul>
-        <a class="btn btn--line" href="#brief">Talk about Growth</a>
+      <article>
+        <h3>Growth</h3>
+        <p class="price">$499 <span>a month</span></p>
+        <ul><li>12 new ads a month</li><li>Campaigns tuned every week</li><li>Monthly report and call</li></ul>
+        <a class="link" href="#brief">Ask about Growth</a>
       </article>
-      <article class="plan" role="listitem">
-        <header><h3>Scale</h3><p class="price"><b>$799</b><span>a month</span></p></header>
-        <p class="plan__for">For brands testing hard on Meta and ready for more volume.</p>
-        <ul><li>24 new ads a month</li><li>One cinematic product film each month</li><li>Landing page tweaks for ad traffic</li><li>Fortnightly call</li></ul>
-        <a class="btn btn--line" href="#brief">Talk about Scale</a>
+      <article>
+        <h3>Scale</h3>
+        <p class="price">$799 <span>a month</span></p>
+        <ul><li>24 new ads a month</li><li>A new product film every month</li><li>A call every two weeks</li></ul>
+        <a class="link" href="#brief">Ask about Scale</a>
       </article>
     </div>
-  </div>
-</section>
 
-<!-- Straight talk -->
-<section class="straight" aria-labelledby="straight-title">
-  <div class="wrap straight__grid">
-    <h2 id="straight-title" class="h2">What we won't promise</h2>
-    <div class="straight__list">
-      <p><b>No guaranteed sales numbers.</b> Ads are tests. We promise the work, the speed and an honest readout, not a return on ad spend.</p>
-      <p><b>No fake reviews.</b> UGC-style ads use your real reviews and claims. AI presenters are disclosed, never passed off as customers.</p>
-      <p><b>No lock-in.</b> Your ad account, your pixel, your files. If you leave, everything stays with you.</p>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="faq" id="faq" aria-labelledby="faq-title">
-  <div class="wrap faq__grid">
-    <h2 id="faq-title" class="h2">Questions</h2>
-    <div class="faq__list">
-      <details><summary>Do AI-made ads look fake?</summary><p>They can, which is why we finish every frame by hand. Product shapes, labels and logos are built from your real product, and anything that looks off is fixed or cut before you see it.</p></details>
-      <details><summary>What do you need from me?</summary><p>Your website, a few product photos or the product itself in 3D if you have it, your best reviews, and access to your Meta ad account for the launch.</p></details>
-      <details><summary>Who owns the ads?</summary><p>You do. Final files, project files and the rights to run them are yours, on the sprint and on every plan.</p></details>
-      <details><summary>How much should I spend on ads during the sprint?</summary><p>We suggest at least $20 a day for the five test days, so each ad gets enough views to compare. You pay Meta directly.</p></details>
-      <details><summary>Which countries do you work with?</summary><p>Brands selling in the US, UK, Canada, Australia and Europe. We work in English, over email and short calls.</p></details>
-      <details><summary>Can you make ads for TikTok or YouTube too?</summary><p>Yes. Every ad is cut in 9:16, 4:5, 1:1 and 16:9, so the files work on TikTok, YouTube and Pinterest. We run the campaigns on Meta.</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- Brief -->
-<section class="brief" id="brief" aria-labelledby="brief-title">
-  <span class="brief__sun" aria-hidden="true" data-brief-sun></span>
-  <div class="wrap brief__grid">
-    <div class="brief__copy">
-      <h2 id="brief-title" class="brief__title">Send a brief. See your first frames in three days.</h2>
-      <p>Tell us what you sell. We reply within one working day, then send three sample frames and a sprint plan within three days. Free, no card needed.</p>
-    </div>
-    <form class="form" novalidate data-form>
-      <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="f-email">Work email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-      <div class="field"><label for="f-site">Website or product page</label><input id="f-site" name="site" type="url" inputmode="url" placeholder="https://" required></div>
-      <div class="field"><label for="f-spend">Monthly ad spend</label>
-        <select id="f-spend" name="spend"><option>Not running ads yet</option><option>Under $1,000</option><option>$1,000 to $5,000</option><option>Over $5,000</option></select>
+    <div class="faq">
+      <h2>Before you ask</h2>
+      <div>
+        <details><summary>Will the ads look like AI?</summary><p>They shouldn't. Shapes, labels and logos are built from your real product, and we check every frame before you see it.</p></details>
+        <details><summary>Do you guarantee sales?</summary><p>No. Ads are tests. We promise the work, the speed and an honest readout, never a sales number.</p></details>
+        <details><summary>Do you use fake reviews or fake customers?</summary><p>Never. We use your real reviews. If an ad has an AI presenter, we label it.</p></details>
+        <details><summary>Who owns everything?</summary><p>You do. The files, the ad account and the data stay with you, even if you leave.</p></details>
+        <details><summary>What should I spend on ads?</summary><p>For the sprint we suggest at least $20 a day while the test runs, so each ad gets enough views to compare.</p></details>
       </div>
-      <button class="btn btn--ink btn--wide" type="submit">Send brief</button>
-      <p class="form__msg" role="status" data-msg></p>
+    </div>
+  </div>
+</section>
+
+<section class="brief" id="brief" aria-labelledby="brief-title">
+  <picture>
+    <source media="(max-aspect-ratio: 9/10)" srcset="assets/film/p-00.webp" width="720" height="1280">
+    <img class="brief__bg" src="assets/film/end.webp" width="1600" height="900" alt="" loading="lazy">
+  </picture>
+  <div class="wrap brief__in">
+    <div>
+      <h2 id="brief-title">Show us your product.</h2>
+      <p>We'll send three sample frames within three days. Free, no card needed.</p>
+    </div>
+    <form novalidate data-form>
+      <label for="f-email">Work email</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-msg">
+      <label for="f-site">Product page</label>
+      <input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" placeholder="yourbrand.com" required aria-describedby="f-msg">
+      <button class="btn btn--solid" type="submit">Send brief</button>
+      <p class="form__msg" id="f-msg" role="status" data-msg></p>
     </form>
   </div>
+  <footer class="wrap foot">
+    <span>© 2026 Sunframe</span>
+    <span>All brands shown are samples.</span>
+    <a href="#top">Back to sunrise</a>
+  </footer>
 </section>
 
 </main>
-<div class="peek" aria-hidden="true" data-peek><img alt="" src="assets/img/perfume-1200.webp"></div>
-
-<footer class="foot">
-  <div class="wrap foot__cta">
-    <p class="foot__ask">Ready when you are.</p>
-    <a class="btn btn--sun" href="#brief">Start a $99 sprint</a>
-  </div>
-  <div class="foot__mark" aria-hidden="true"><span class="foot__sun" data-foot-sun></span><span class="foot__word">Sunframe</span></div>
-  <div class="wrap foot__grid">
-    <a class="brand" href="#top" aria-label="Sunframe home">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><clipPath id="sfclipB"><rect x="4" y="4" width="24" height="18"/></clipPath><g clip-path="url(#sfclipB)"><path class="brand__sun" d="M8 22a8 8 0 0 1 16 0z" fill="#EE5A1F"/></g><path d="M6 22h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <span>Sunframe</span>
-    </a>
-    <p class="muted">An AI creative studio for ads. Remote, working with brands worldwide.</p>
-    <nav class="foot__links" aria-label="Footer"><a href="#work">Work</a><a href="#plans">Plans</a><a href="#faq">FAQ</a><a href="#brief">Contact</a></nav>
-    <p class="foot__small">© 2026 Sunframe. Every brand shown is a sample made for this site.</p>
-  </div>
-</footer>
-
-<div class="cursor" aria-hidden="true" data-cursor><span>See work</span></div>
-<script src="assets/vendor/lenis.min.js" defer></script>
 <script src="main.js" defer></script>
 </body>
 </html>

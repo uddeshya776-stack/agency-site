@@ -1,246 +1,180 @@
 (() => {
-  const root = document.documentElement;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Smooth scrolling (Lenis, MIT). Native scrolling stays when motion is reduced.
-  let lenis = null;
-  if (!reduce && window.Lenis) {
-    lenis = new window.Lenis({ autoRaf: true, anchors: { offset: -72 }, lerp: 0.1 });
-  }
-  const scrollHandlers = [];
-  const onScroll = (fn) => scrollHandlers.push(fn);
-  let ticking = false;
-  const runScroll = () => { ticking = false; scrollHandlers.forEach((fn) => fn()); };
-  const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(runScroll); } };
-  if (lenis) lenis.on('scroll', requestScroll);
-  window.addEventListener('scroll', requestScroll, { passive: true });
-  window.addEventListener('resize', requestScroll);
-
-  // Nav border once the page scrolls
-  const nav = document.querySelector('[data-nav]');
-  onScroll(() => nav.classList.toggle('is-scrolled', window.scrollY > 8));
-
-  // Mobile menu
-  const menu = document.querySelector('[data-menu]');
-  const sheet = document.getElementById('sheet');
-  const setMenu = (open) => { menu.setAttribute('aria-expanded', String(open)); sheet.hidden = !open; };
-  menu.addEventListener('click', () => setMenu(sheet.hidden));
-  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menu.focus(); } });
-
-  // Split headings into words that rise into place
-  document.querySelectorAll('.hero__title, .h2, .brief__title').forEach((el) => {
-    const text = el.textContent.trim();
-    el.setAttribute('aria-label', text);
-    el.innerHTML = text.split(/\s+/).map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`).join(' ');
-  });
-
-  // Button labels roll on hover
-  document.querySelectorAll('.btn').forEach((btn) => {
-    const label = btn.textContent.trim();
-    btn.innerHTML = `<span class="btn__roll"><span>${label}</span><span aria-hidden="true">${label}</span></span>`;
-  });
-
-  // Reveal on scroll, staggered within each group
-  const groups = ['.hero__side > *', '.work__head > *', '.services li', '.sprint__head > *', '.plans__head > *', '.plan', '.straight__list p', 'details', '.brief__copy p', '.form', '.foot__grid > *', '.reframe__copy .muted', '.formats'];
-  groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, i) => { el.setAttribute('data-reveal', ''); el.style.setProperty('--d', (i % 6) * 70 + 'ms'); }));
-  document.querySelectorAll('.plate').forEach((el, i) => el.style.setProperty('--d', i * 90 + 'ms'));
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-  }, { rootMargin: '0px 0px -10% 0px' });
-  const watch = () => document.querySelectorAll('[data-reveal], .h2, .brief__title, .plate').forEach((el) => io.observe(el));
-
-  // Intro: type, mark, replace, burst, lift. Once per visit.
-  const intro = document.querySelector('[data-intro]');
-  const hero = document.querySelector('.hero__title');
-  const ready = () => {
-    root.classList.add('is-ready');
-    hero.classList.add('is-in');
-    watch();
-    requestScroll();
-  };
-  if (root.classList.contains('has-intro') && intro) {
-    if (lenis) lenis.stop();
-    const timers = [];
-    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    let done = false;
-    const finish = () => {
-      if (done) return; done = true;
-      timers.forEach(clearTimeout);
-      intro.classList.add('is-out');
-      try { sessionStorage.setItem('sf-intro', '1'); } catch (e) {}
-      setTimeout(ready, 250);
-      setTimeout(() => { root.classList.remove('has-intro'); intro.remove(); if (lenis) lenis.start(); }, 950);
-    };
-    at(80, () => intro.classList.add('is-boxed', 'is-typed'));
-    at(1150, () => intro.classList.add('is-marked'));
-    at(1750, () => intro.classList.add('is-deleted'));
-    at(2100, () => intro.classList.add('is-replaced'));
-    at(2550, () => intro.classList.add('is-burst'));
-    at(3250, finish);
-    const skip = intro.querySelector('[data-skip]');
-    skip.tabIndex = 0;
-    intro.addEventListener('click', finish);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); }, { once: true });
-  } else {
-    if (intro) intro.remove();
-    ready();
-  }
-
-  // Hero cards: custom cursor, pointer parallax, burst on enter
-  const cursor = document.querySelector('[data-cursor]');
-  document.querySelectorAll('[data-card]').forEach((card, i) => {
-    card.style.setProperty('--i', i);
-    if (!fine) return;
-    const float = card.querySelector('.card__float');
-    card.addEventListener('pointerenter', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--bx', e.clientX - r.left + 'px');
-      card.style.setProperty('--by', e.clientY - r.top + 'px');
-      card.classList.remove('is-burst'); void card.offsetWidth; card.classList.add('is-burst');
-      cursor.style.setProperty('--cx', e.clientX + 'px');
-      cursor.style.setProperty('--cy', e.clientY + 'px');
-      cursor.style.setProperty('--cs', 1);
-    });
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      cursor.style.setProperty('--cx', e.clientX + 'px');
-      cursor.style.setProperty('--cy', e.clientY + 'px');
-      if (!reduce) { float.style.setProperty('--px', (x * 26).toFixed(1) + 'px'); float.style.setProperty('--py', (y * 18).toFixed(1) + 'px'); }
-    });
-    card.addEventListener('pointerleave', () => {
-      cursor.style.setProperty('--cs', 0);
-      float.style.setProperty('--px', '0px'); float.style.setProperty('--py', '0px');
-    });
-  });
-
-  // Reframe: one frame becomes four placements as the section scrolls
-  const section = document.querySelector('.reframe');
+  /* ---------- The film: a set of frames, scrubbed by scroll ---------- */
+  const film = document.querySelector('[data-film]');
   const stage = document.querySelector('[data-stage]');
-  const items = [...document.querySelectorAll('[data-formats] li')];
-  const sizeLabel = document.querySelector('[data-size]');
-  const aspects = [16 / 9, 4 / 5, 9 / 16, 1];
-  const names = ['16:9', '4:5', '9:16', '1:1'];
-  const smooth = (x) => x * x * (3 - 2 * x);
-  let active = -1;
-  onScroll(() => {
-    const rect = section.getBoundingClientRect();
-    const travel = section.offsetHeight - window.innerHeight;
-    const p = clamp(-rect.top / travel);
-    const t = p * (aspects.length - 1);
-    const k = Math.min(aspects.length - 2, Math.floor(t));
-    let g = clamp((t - k - 0.3) / 0.5);
-    g = reduce ? (g < 0.5 ? 0 : 1) : smooth(g);
-    const a = Math.exp(Math.log(aspects[k]) * (1 - g) + Math.log(aspects[k + 1]) * g);
-    const W = stage.clientWidth, H = stage.clientHeight, Hb = Math.max(120, H - 52);
-    let w, h;
-    if (W / Hb > a) { h = Hb; w = h * a; } else { w = W; h = w / a; }
-    const l = (W - w) / 2, top = (Hb - h) / 2;
-    stage.style.setProperty('--l', l + 'px');
-    stage.style.setProperty('--r_', l + 'px');
-    stage.style.setProperty('--t', top + 'px');
-    stage.style.setProperty('--b', H - top - h + 'px');
-    stage.style.setProperty('--z', (1 + p * 0.06).toFixed(4));
-    const idx = Math.round(k + g);
-    if (idx !== active) {
-      active = idx;
-      items.forEach((li, i) => li.classList.toggle('is-on', i === idx));
-      sizeLabel.textContent = names[idx];
+  const canvas = document.querySelector('[data-canvas]');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const dial = document.querySelector('[data-dial]');
+  const clock = document.querySelector('[data-clock]');
+  const nav = document.querySelector('[data-nav]');
+  const shots = [...document.querySelectorAll('[data-shot]')].map((el) => ({ el, range: el.dataset.shot.split(',').map(Number) }));
+
+  // Landscape and upright screens have their own cut. focus = the part to keep when the edges are cropped.
+  const cuts = {
+    l: { count: 64, w: 1600, h: 900, x: 0.72, y: 0.6 },
+    p: { count: 48, w: 720, h: 1280, x: 0.5, y: 1 },
+  };
+  const upright = matchMedia('(max-aspect-ratio: 9/10)');
+  let cut, frames, now = 0, goal = 0, raf = 0, last = 0;
+
+  // Coarse pass first, so the whole day can be scrubbed early, then the frames in between.
+  const order = (n) => {
+    const seen = new Set(), out = [];
+    [16, 8, 4, 2, 1].forEach((step) => { for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); out.push(i); } });
+    if (n > 1) { out.splice(out.indexOf(n - 1), 1); out.splice(1, 0, n - 1); }
+    return out;
+  };
+  const load = () => {
+    const key = upright.matches ? 'p' : 'l';
+    cut = cuts[key];
+    const mine = frames = new Array(cut.count);
+    const queue = order(cut.count);
+    const next = () => {
+      if (mine !== frames || !queue.length) return;
+      const i = queue.shift();
+      const img = new Image();
+      img.onload = () => { mine[i] = img; if (mine === frames) wake(); next(); };
+      img.onerror = next;
+      img.src = `assets/film/${key}-${String(i).padStart(2, '0')}.webp`;
+    };
+    for (let k = 0; k < 4; k++) next();
+  };
+
+  const paint = (img, alpha) => {
+    const s = Math.max(canvas.width / cut.w, canvas.height / cut.h);
+    const w = cut.w * s, h = cut.h * s;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img, (canvas.width - w) * cut.x, (canvas.height - h) * cut.y, w, h);
+  };
+  // Blend the two nearest loaded frames, so slow scrolling never steps.
+  const draw = () => {
+    const at = now * (cut.count - 1);
+    let a = Math.floor(at), b = Math.min(cut.count - 1, a + 1);
+    while (a >= 0 && !frames[a]) a--;
+    while (b < cut.count && !frames[b]) b++;
+    const A = frames[a], B = frames[b];
+    if (!A && !B) return;
+    canvas.classList.add('is-drawn');
+    if (!A || !B || a === b) { paint(A || B, 1); return; }
+    paint(A, 1);
+    const mix = (at - a) / (b - a);
+    if (mix > 0.01) paint(B, mix);
+  };
+
+  const hours = [[0, 370], [0.3, 630], [0.55, 870], [0.86, 1180], [1, 1250]];
+  const timeAt = (t) => {
+    let i = 0;
+    while (i < hours.length - 2 && t > hours[i + 1][0]) i++;
+    const [t0, m0] = hours[i], [t1, m1] = hours[i + 1];
+    const m = Math.round((m0 + (m1 - m0) * (t - t0) / (t1 - t0)) / 5) * 5;
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+
+  const HOLD = [0.03, 0.9]; // short rests on the first and last frame
+  const travel = () => film.offsetHeight - innerHeight;
+  const tick = (ts) => {
+    const dt = Math.min(50, ts - (last || ts - 16)); last = ts;
+    now += (goal - now) * (reduce ? 1 : 1 - Math.exp(-dt / 110));
+    if (Math.abs(goal - now) < 0.0004) now = goal;
+    draw();
+    const light = now > 0.77;
+    stage.classList.toggle('is-light', light);
+    shots.forEach(({ el, range }) => el.classList.toggle('is-on', now >= range[0] && now < range[1]));
+    const time = timeAt(now);
+    if (clock.textContent !== time) { clock.textContent = time; dial.setAttribute('aria-valuetext', time); }
+    if (document.activeElement !== dial || !dial.matches(':active')) dial.value = Math.round(now * 1000);
+    paintNav();
+    if (now !== goal) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; }
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+  const size = () => {
+    const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const k = Math.min(dpr, Math.max(1, cut.w / r.width, cut.h / r.height)); // never larger than the source needs
+    canvas.width = Math.round(r.width * k); canvas.height = Math.round(r.height * k);
+    ctx.imageSmoothingQuality = 'high';
+    if (frames.some(Boolean)) draw();
+  };
+
+  /* ---------- Nav: colour follows what is behind it ---------- */
+  const dark = document.getElementById('work');
+  let lastY = scrollY;
+  const paintNav = () => {
+    const inFilm = film.getBoundingClientRect().bottom > 60;
+    const d = dark.getBoundingClientRect();
+    nav.classList.toggle('is-light', inFilm ? now > 0.77 : d.bottom > 60);
+    nav.classList.toggle('is-solid', !inFilm);
+  };
+  const onScroll = () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 6) {
+      const pastFilm = film.getBoundingClientRect().bottom < innerHeight * 0.6;
+      nav.classList.toggle('is-away', pastFilm && y > lastY);
+      lastY = y;
     }
+    goal = clamp((y / travel() - HOLD[0]) / (HOLD[1] - HOLD[0]), 0, 1);
+    paintNav();
+    if (goal !== now) wake();
+  };
+  nav.addEventListener('focusin', () => nav.classList.remove('is-away'));
+
+  // Dragging the sun moves the page, so scroll and dial always agree.
+  dial.addEventListener('input', () => {
+    const t = dial.value / 1000;
+    scrollTo({ top: t === 0 ? 0 : (HOLD[0] + t * (HOLD[1] - HOLD[0])) * travel(), behavior: 'instant' });
   });
 
-  // Sprint: a line fills and each day lights up as you read down
-  const days = document.querySelector('.days');
-  const fill = document.querySelector('[data-days-fill]');
-  const dayItems = [...days.children];
-  onScroll(() => {
-    const r = days.getBoundingClientRect();
-    const p = clamp((window.innerHeight * 0.85 - r.top) / (window.innerHeight * 0.6));
-    fill.style.setProperty('--fill', p.toFixed(3));
-    dayItems.forEach((li, i) => li.classList.toggle('is-lit', reduce || p >= (i + 0.5) / dayItems.length));
-  });
+  load(); size(); onScroll(); wake();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { size(); onScroll(); });
+  upright.addEventListener('change', () => { load(); size(); onScroll(); });
 
-  // Brief: the sun rises as the closing panel comes in
-  const brief = document.querySelector('.brief');
-  const sun = document.querySelector('[data-brief-sun]');
-  onScroll(() => {
-    const r = brief.getBoundingClientRect();
-    const p = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height * 0.4));
-    sun.style.setProperty('--rise', (30 - p * 45).toFixed(1) + '%');
-  });
+  /* ---------- Sample ads: one switch recuts all three ---------- */
+  const clips = document.querySelector('[data-clips]');
+  const buttons = [...document.querySelectorAll('[data-format]')];
+  // Share of the tall frame trimmed from the top. The rest comes off the bottom.
+  const trim = { '9/16': 0, '4/5': 0.16, '1/1': 0.17 };
+  let format = '9/16';
+  const recut = () => {
+    const [x, y] = format.split('/').map(Number);
+    const w = clips.querySelector('.clip__view').offsetWidth;
+    const full = w * 16 / 9, top = full * trim[format];
+    clips.dataset.cut = format;
+    clips.style.setProperty('--top', `${top}px`);
+    clips.style.setProperty('--cut', `${full - top - w * y / x}px`);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    format = b.dataset.format;
+    buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    recut();
+  }));
+  recut();
+  addEventListener('resize', recut);
 
-  // Work reel arrows
-  const reel = document.querySelector('[data-reel]');
-  document.querySelectorAll('[data-scroll]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const step = reel.querySelector('.plate').getBoundingClientRect().width + 20;
-      reel.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: reduce ? 'auto' : 'smooth' });
-    });
-  });
+  // Clips download and play only while they are on screen.
+  const io = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
+    if (!isIntersecting) { v.pause(); return; }
+    if (!v.src) v.src = v.dataset.src;
+    if (reduce) v.controls = true; else v.play().catch(() => {});
+  }), { rootMargin: '10% 0px', threshold: 0.15 });
+  document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
 
-  // Brief form: checks fields, not connected to a mailbox yet
+  /* ---------- Brief form: checks the fields; not connected to an inbox yet ---------- */
   const form = document.querySelector('[data-form]');
   const msg = document.querySelector('[data-msg]');
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    let first = null;
-    form.querySelectorAll('input[required]').forEach((input) => {
-      const ok = input.value.trim() !== '' && input.checkValidity();
-      input.setAttribute('aria-invalid', String(!ok));
-      if (!ok && !first) first = input;
-    });
-    if (first) {
-      msg.textContent = 'Please check the highlighted field: ' + first.labels[0].textContent.toLowerCase() + '.';
-      msg.classList.add('is-error');
-      first.focus();
-      return;
-    }
-    msg.classList.remove('is-error');
-    msg.textContent = 'Thanks. This demo form is not connected yet, so nothing was sent.';
+    const { email, site } = form.elements;
+    const okEmail = email.value.trim() !== '' && email.checkValidity();
+    const okSite = /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i.test(site.value.trim());
+    email.setAttribute('aria-invalid', String(!okEmail));
+    site.setAttribute('aria-invalid', String(!okSite));
+    if (!okEmail) { msg.textContent = 'Enter an email address, like you@yourbrand.com.'; email.focus(); return; }
+    if (!okSite) { msg.textContent = 'Enter a web address, like yourbrand.com.'; site.focus(); return; }
+    msg.textContent = 'This is a demo form, so nothing was sent.';
   });
-  form.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid="true"]') && e.target.checkValidity() && e.target.value.trim()) e.target.removeAttribute('aria-invalid'); });
-
-
-  // Before and after slider
-  const ba = document.querySelector('[data-ba]');
-  const range = document.querySelector('[data-ba-range]');
-  if (ba && range) {
-    const set = () => ba.style.setProperty('--pos', range.value + '%');
-    range.addEventListener('input', set);
-    set();
-  }
-
-  // Services: an image peeks beside the cursor
-  const peek = document.querySelector('[data-peek]');
-  const peekImg = peek && peek.querySelector('img');
-  if (fine && peek) {
-    const list = document.querySelector('[data-services]');
-    let lastX = 0;
-    list.querySelectorAll('li').forEach((li) => {
-      li.addEventListener('pointerenter', () => { peekImg.src = li.dataset.img; peek.classList.add('is-on'); });
-    });
-    list.addEventListener('pointerleave', () => peek.classList.remove('is-on'));
-    list.addEventListener('pointermove', (e) => {
-      const rot = clamp((e.clientX - lastX) * 0.6, -8, 8);
-      lastX = e.clientX;
-      peek.style.setProperty('--x', e.clientX + 28 + 'px');
-      peek.style.setProperty('--y', e.clientY - 160 + 'px');
-      if (!reduce) peek.style.setProperty('--rot', rot.toFixed(1) + 'deg');
-    });
-  }
-
-  // Footer: the sun rises behind the wordmark
-  const footSun = document.querySelector('[data-foot-sun]');
-  const footMark = document.querySelector('.foot__mark');
-  onScroll(() => {
-    const r = footMark.getBoundingClientRect();
-    const p = clamp((window.innerHeight - r.top) / (r.height + window.innerHeight * 0.3));
-    footSun.style.setProperty('--up', (40 - p * 70).toFixed(1) + '%');
-  });
-
-  requestScroll();
+  form.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
 })();

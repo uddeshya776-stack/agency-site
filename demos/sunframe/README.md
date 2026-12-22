@@ -1,31 +1,36 @@
-# Sunframe: demo site for an AI ad studio
+# Sunframe
 
-A static, single-page site for Sunframe, an AI creative studio that makes cinematic product films, UGC-style videos and static ads, then runs them on Meta. No build step: open `index.html` or deploy the folder as is.
+Website for Sunframe, an AI ad agency. Plain HTML, CSS and JavaScript: no build step and no libraries.
+
+The first screen is one 3D film. Scrolling, or dragging the sun, takes it from dawn to night, and the rest of the page carries that day on into the next morning.
 
 ## What's in it
 
-- Motion: a short first-visit intro (types "Your ads look like ads.", swaps the last word for "a film."), Lenis smooth scrolling, three hero cards with floating 3D products, a cursor and a burst on hover, card and placement marquees, word-by-word heading reveals, a sun that sets in the logo, a sprint timeline that fills as you scroll and a sun that rises behind the closing panel. All of it switches off with reduced motion.
-
-- Hero with a full-bleed product frame in a viewfinder.
-- "One shoot. Every placement." A scroll-driven moment where one frame is recut from 16:9 to 4:5, 9:16 and 1:1, with a sample ad on top.
-- Sample work reel (four made-up brands, each labelled Sample).
-- Services, the 7-day sprint, plans ($99 sprint, $499 Growth, $799 Scale), what we won't promise, FAQ, brief form, footer.
-
-All product images are original Blender renders made for this site (perfume, serum, lipstick, candle, drink can), exported as AVIF, WebP and JPEG.
-
-## Make it a real client site
-
-| Replace | Where |
+| File | What it does |
 | --- | --- |
-| Sample brands and images | `assets/img/`, the `.plate` items in `index.html` |
-| Prices and plan contents | `#plans` in `index.html` |
-| Form handling (it only validates now) | `main.js`, form submit handler. Point it at Formspree, Basin or your own endpoint |
-| Domain, meta description | `<head>` in `index.html` |
+| `index.html` | All the text and the six sections: film, work, sprint, plans, questions, brief |
+| `styles.css` | Colours, type and layout. The colours are at the top |
+| `main.js` | The film scrubber, sun dial, format switch, clips and form checks |
+| `assets/film/` | The film as still frames: `l-` for wide screens, `p-` for phones |
+| `assets/clips/` | Three short looping product clips and their posters |
+| `assets/days/` | Five stills for the sprint steps |
 
-Never add client logos, results or testimonials you don't have permission to show.
+Phones only load the `p-` frames and wide screens only the `l-` frames. With reduced motion turned on, clips don't play by themselves.
+
+## Before using it with real clients
+
+| Change | Where |
+| --- | --- |
+| Connect the form to an email or CRM. It is a demo and sends nothing | `[data-form]` in `main.js` |
+| Swap the sample clips for real ads | `assets/clips/` and `#work` in `index.html` |
+| Check that prices, ad counts and promises match what you deliver | `#sprint`, `#plans` and `#brief` in `index.html` |
+| Add a contact email, privacy policy and terms | Footer in `index.html` |
+
+## Run it locally
+
+`npx serve demos/sunframe`, then open the address it prints.
 
 ## Credits
 
-- Smooth scroll: Lenis 1.3 (MIT), vendored in `assets/vendor/`.
-- Fonts: Bricolage Grotesque and Instrument Sans, SIL Open Font License 1.1, self-hosted in `assets/fonts/`.
-- Design guidance: frontend-design, taste-skill, Emil Kowalski's animation rules, ui-ux-pro-max and Impeccable.
+- Product scenes: original Blender renders. Lumo, Rouge Atelier, Halden and "sunframe no. 01" are made-up sample brands.
+- Font: Mona Sans, SIL Open Font License (`assets/OFL.txt`).
